@@ -2,7 +2,7 @@ import DataResultDto from '@app/contracts/models/dtos/dataResultDto';
 import { BadRequestException, HttpStatus, Injectable, NotFoundException, StreamableFile } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import Media, { MediaDocument } from './models/concrete/media';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import StorageService from './storage/abstract/storage.service';
 import { Context } from 'vm';
 import { basename, join } from 'path';
@@ -10,6 +10,7 @@ import { Response } from 'express';
 import ThumbnailService from './thumnail/abstract/thumbnail.service';
 import { stat } from 'fs/promises';
 import { createReadStream } from 'fs';
+import { NormalizeObjectId } from '@app/contracts/utils/mongoose/normalizeObjectId';
 
 @Injectable()
 export class MediaService {
@@ -147,4 +148,33 @@ export class MediaService {
     stream.on('error', () => res.destroy());
     stream.pipe(res);
   }
+
+  async findMediaByIds(mediaIds: string[]): Promise<DataResultDto<any>> {
+    if (!mediaIds || mediaIds.length === 0) {
+      return {
+        success: true,
+        statusCode: HttpStatus.OK,
+        message: 'media.fetch.success',
+        data: [],
+      };
+    }
+
+    const objectIds = mediaIds
+      .filter((id) => Types.ObjectId.isValid(id))
+      .map((id) => new Types.ObjectId(id));
+
+    const results = await this.mediaModel
+      .find({ _id: { $in: objectIds } })
+      .select('_id originalName fileName mimeType size url thumbnailUrl createdAt')
+      .lean()
+      .exec();
+
+    return {
+      success: true,
+      statusCode: HttpStatus.OK,
+      message: 'media.fetch.success',
+      data: results,
+    };
+  }
+
 }

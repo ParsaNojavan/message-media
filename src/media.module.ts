@@ -11,6 +11,7 @@ import { LocalStorageService } from './storage/local.service';
 import { JwtStrategy } from '@app/contracts/utils/jwt_token/strategies/jwt.strategy';
 import ThumbnailService from './thumnail/abstract/thumbnail.service';
 import { ThumbnailServiceImpl } from './thumnail/thumbnail-impl.service';
+import { MicroserviceController } from './microservice.controller';
 
 @Module({
   imports: [ConfigModule.forRoot({
@@ -35,7 +36,7 @@ import { ThumbnailServiceImpl } from './thumnail/thumbnail-impl.service';
   }),
   MongooseModule.forRoot(process.env.MONGO_STRING?.toString() ?? '', { dbName: 'message_mediadb' }),
   MongooseModule.forFeature([{ name: Media.name, schema: MediaSchema }]),],
-  controllers: [MediaController],
+  controllers: [MediaController,MicroserviceController],
   providers: [
     MediaService,
     {
